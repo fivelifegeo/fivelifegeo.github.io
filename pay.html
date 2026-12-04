@@ -1,51 +1,122 @@
-<script>
-// ... same Pi.init etc ...
+<!DOCTYPE html><html><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>5LIFE PAY - TESTNET A2U FINAL</title>
+<link rel="icon" href="logo.png">
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui}
+body{background:#fffbeb;padding:16px;padding-bottom:90px}
+.header{background:linear-gradient(90deg,#0d7a3a,#d4a017);color:#fff;padding:12px 16px;border-radius:14px;display:flex;justify-content:space-between;align-items:center}
+.card{background:#fff;border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.btn{width:100%;padding:14px;border:none;border-radius:12px;font-weight:800;margin:6px 0;cursor:pointer}
+.btn-green{background:#0d7a3a;color:#fff}.btn-yellow{background:#d4a017;color:#000}.btn-dark{background:#222;color:#fff}
+.input{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-top:8px}
+.badge{font-size:11px;background:#fff3cd;border:1px solid #d4a017;padding:6px 10px;border-radius:20px}
+.tx{font-size:12px;border-bottom:1px solid #eee;padding:8px 0;display:flex;justify-content:space-between}
+</style>
+</head><body>
+<div class="header">
+<div><b>👛 5LIFE PAY TESTNET</b><br><small id="userTxt">@guest - NOT CONNECTED</small></div>
+<div><span class="badge">A2U FINAL</span></div>
+</div>
 
+<div class="card" style="text-align:center;background:linear-gradient(135deg,#0d7a3a,#d4a017);color:#fff">
+<div style="font-size:12px;opacity:.9">PAY BALANCE (LOCAL)</div>
+<div style="font-size:42px;font-weight:900"><span id="payBal">0.00</span> 5LIFE</div>
+</div>
+
+<div class="card">
+<b>Step 1: Connect (REQUIRED)</b>
+<button class="btn btn-yellow" id="connectBtn" onclick="login()">🔗 Connect Pi Testnet + Payments</button>
+<p id="status" style="font-size:12px;text-align:center;margin-top:8px;color:#666">Status: Not connected</p>
+</div>
+
+<div class="card">
+<b>Step 2: Send Pi Testnet A2U</b>
+<input id="sendTo" class="input" placeholder="@username" value="princesshannapascual">
+<input id="amount" class="input" type="number" step="0.01" value="1">
+<button class="btn btn-green" onclick="sendA2U()">🔥 Pay with Pi Testnet Wallet</button>
+<button class="btn btn-dark" onclick="location.href='index.html'">⬅️ Back to Mine</button>
+</div>
+
+<div class="card">
+<b>📜 Transaction History</b>
+<div id="txList" style="margin-top:10px">No tx yet</div>
+<button class="btn btn-yellow" onclick="clearTx()">Clear History</button>
+</div>
+
+<script>
+Pi.init({version:"2.0",sandbox:true});
+let username = localStorage.getItem('5life_user') || 'guest';
 let piAuth = null;
 
-async function ensureAuth(){
-  if(piAuth) return piAuth;
-  document.getElementById('status').innerText="🔗 Connecting with payments scope...";
-  piAuth = await Pi.authenticate(['username','payments'], onIncompletePaymentFound);
-  username = piAuth.user.username;
-  localStorage.setItem('5life_user',username);
-  document.getElementById('userTxt').innerText='@'+username;
-  document.getElementById('connectBtn').style.display='none';
-  document.getElementById('status').innerText="✅ Connected @"+username;
-  update();
-  return piAuth;
+function getPayKey(){return 'pay_test_'+username;}
+function getPayBal(){return parseFloat(localStorage.getItem(getPayKey())||'0');}
+function setPayBal(v){localStorage.setItem(getPayKey(),v); localStorage.setItem('pay_test',v);}
+function getTx(){return JSON.parse(localStorage.getItem('pay_tx_'+username)||'[]');}
+function saveTx(tx){let arr=getTx(); arr.unshift(tx); localStorage.setItem('pay_tx_'+username, JSON.stringify(arr.slice(0,50)));}
+function update(){
+ document.getElementById('payBal').innerText=getPayBal().toFixed(2);
+ document.getElementById('userTxt').innerText = piAuth ? '@'+username+' - CONNECTED ✅' : '@'+username+' - NOT CONNECTED ❌';
+ let list=getTx(); 
+ document.getElementById('txList').innerHTML=list.map(t=>`<div class="tx"><span>${t.type} ${t.amt} to @${t.to}<br><small>${t.time}</small></span><span>${t.txid? '✅':''}</span></div>`).join('')||'No tx yet';
+}
+update();
+
+function onIncompletePaymentFound(payment){
+  console.log("Incomplete:",payment);
+}
+
+async function login(){
+  try{
+    document.getElementById('status').innerText="⏳ Connecting to Pi...";
+    piAuth = await Pi.authenticate(['username','payments'], onIncompletePaymentFound);
+    username = piAuth.user.username;
+    localStorage.setItem('5life_user',username);
+    document.getElementById('status').innerText="✅ CONNECTED @"+username+" - payments scope GRANTED! Pwede ka na mag-Pay!";
+    document.getElementById('connectBtn').innerText="✅ Connected @"+username;
+    update();
+  }catch(e){
+    document.getElementById('status').innerText="❌ Failed: "+e.message;
+    alert("Login failed: "+e.message+"\n\nDapat sa Pi Browser mo buksan boss, hindi sa Chrome!");
+    piAuth=null;
+  }
 }
 
 async function sendA2U(){
+ if(!piAuth){
+   alert("❌ Pindutin mo muna yung CONNECT button sa taas boss!\n\nKailangan mag-grant ng payments permission.");
+   document.getElementById('status').innerText="⚠️ Click CONNECT FIRST!";
+   return;
+ }
+ let to=document.getElementById('sendTo').value.trim().replace('@','');
+ let amt=parseFloat(document.getElementById('amount').value);
+ if(!to||!amt) return alert("Lagyan @ at amount");
+ if(amt>getPayBal()) return alert("Kulang balance boss! "+getPayBal());
  try{
-  await ensureAuth(); // <-- AUTO CONNECT DITO, hindi na kailangan pindutin yung Connect First
-  
-  let to=document.getElementById('sendTo').value.trim().replace('@','');
-  let amt=parseFloat(document.getElementById('amount').value);
-  if(!to||!amt) return alert("Lagyan @ at amount");
-  if(amt>getPayBal()) return alert("Kulang balance boss!");
-  
   document.getElementById('status').innerText="⏳ Opening Pi Wallet...";
   await Pi.createPayment({
    amount: amt,
    memo: `5LIFE Send ${amt} to @${to}`,
    metadata: {from:username,to:to}
   },{
-   onReadyForServerApproval: (id)=>{ document.getElementById('status').innerText="✅ Approving "+id; },
-   onReadyForServerCompletion: (id, txid)=>{
-     document.getElementById('status').innerText="🎉 Success "+txid;
-     setPayBal(getPayBal()-amt);
-     saveTx({type:"SEND",amt:amt,to:to,time:new Date().toLocaleString(),txid:txid});
-     update();
-     alert("✅ Sent!");
+   onReadyForServerApproval: async (paymentId)=>{
+     document.getElementById('status').innerText="✅ Approving: "+paymentId;
    },
-   onCancel: ()=>{ document.getElementById('status').innerText="❌ Cancelled"; },
-   onError: (e)=>{ document.getElementById('status').innerText="⚠️ "+e.message; }
+   onReadyForServerCompletion: async (paymentId, txid)=>{
+     document.getElementById('status').innerText="🎉 Success TXID: "+txid;
+     setPayBal(getPayBal()-amt);
+     let toKey='pay_test_'+to;
+     localStorage.setItem(toKey, (parseFloat(localStorage.getItem(toKey)||'0')+amt));
+     saveTx({type:"SEND",amt:amt,to:to,time:new Date().toLocaleString(),txid:txid,paymentId:paymentId});
+     update();
+     alert("✅ Sent "+amt+" to @"+to);
+   },
+   onCancel: (id)=>{ document.getElementById('status').innerText="❌ Cancelled"; },
+   onError: (e,p)=>{ document.getElementById('status').innerText="⚠️ "+e.message; alert(e.message); }
   });
- }catch(e){
-   alert("Error: "+e.message);
-   document.getElementById('status').innerText="⚠️ "+e.message;
-   piAuth=null; // reset para makapag-connect ulit
- }
+ }catch(e){alert("A2U Error: "+e.message); document.getElementById('status').innerText="⚠️ "+e.message;}
 }
+function clearTx(){ if(confirm("Clear?")){ localStorage.removeItem('pay_tx_'+username); update(); } }
 </script>
+</body></html>
