@@ -1,205 +1,103 @@
-<!DOCTYPE html><html><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>5LIFE GEO - TESTNET A2U GITHUB APPROVE</title>
-<link rel="icon" type="image/png" href="logo.png">
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5LIFE - Fixed A2U</title>
 <script src="https://sdk.minepi.com/pi-sdk.js"></script>
-<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui}
-body{background:#fffbeb;height:100vh;display:flex;flex-direction:column;overflow:hidden}
-.header{background:linear-gradient(90deg,#0d7a3a,#d4a017);color:white;padding:10px 14px;display:flex;justify-content:space-between;align-items:center}
-.header-left{display:flex;align-items:center;gap:8px}
-.header-left img{width:36px;height:36px;border-radius:50%;background:#fff;padding:2px}
-.badge-test{background:#fff;color:#0d7a3a;font-size:10px;padding:4px 10px;border-radius:10px;font-weight:900}
-.content{flex:1;overflow-y:auto;padding:16px;padding-bottom:90px}
-.balance-card{background:linear-gradient(135deg,#0d7a3a,#d4a017);color:white;border-radius:20px;padding:20px;text-align:center}
-.logo-big{width:86px;height:86px;border-radius:50%;margin:0 auto 10px;display:block;background:#fff;padding:3px;border:3px solid rgba(255,255,255,.8)}
-.mine-circle{width:180px;height:180px;border-radius:50%;margin:25px auto;background:conic-gradient(from 0deg,#0d7a3a,#d4a017,#0d7a3a);display:flex;align-items:center;justify-content:center;animation:spin 3s linear infinite paused}
-.mine-circle.active{animation-play-state:running}
-.mine-circle .inner{width:160px;height:160px;background:white;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center}
-@keyframes spin{to{transform:rotate(360deg)}}
-.timer-card{background:white;border-radius:14px;padding:12px;margin:14px 0;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.05)}
-.btn-main{width:100%;padding:15px;border:none;border-radius:14px;font-size:15px;font-weight:800;cursor:pointer;margin:6px 0}
-.btn-mine{background:#0d7a3a;color:white}.btn-stop{background:#dc3545;color:white}.btn-geo{background:#d4a017;color:#000}.btn-pay{background:#222;color:white}
-.stat-box{background:white;border-radius:12px;padding:12px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.04)}.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
-.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:8px 0 14px;border-top:1px solid #eee}
-.nav-item{text-align:center;font-size:11px;color:#999;flex:1}.nav-item.active{color:#0d7a3a;font-weight:700}.nav-item .icon{font-size:22px;display:block}
-.pay-card{background:white;border-radius:14px;padding:14px;margin:10px 0;box-shadow:0 2px 8px rgba(0,0,0,.04)}
-.input{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;margin-top:8px}
-.badge{background:#fff3cd;padding:8px;border-radius:8px;margin-top:8px;font-size:12px;word-break:break-all;border:1px solid #d4a017}
+body{font-family:Arial;background:#0f0f0f;color:#fff;padding:20px;text-align:center}
+button{padding:12px 20px;margin:5px;border:0;border-radius:8px;font-weight:bold;cursor:pointer}
+.primary{background:#ffcc00;color:#000}
+.success{background:#00d26a;color:#fff}
+.card{background:#1e1e1e;padding:15px;border-radius:12px;margin:10px 0}
 </style>
-</head><body>
-<div class="header"><div class="header-left"><img src="logo.png"><h1>5LIFE GEO</h1></div><div><span class="badge-test">GITHUB APPROVE</span> <span id="userBadge" style="font-size:12px;font-weight:700"></span></div></div>
-<div class="content">
-<div class="balance-card">
-<img src="logo.png" class="logo-big">
-<div style="font-size:12px;opacity:.9">TOTAL 5LIFE - TESTNET</div><div style="font-size:38px;font-weight:900">⛏️ <span id="balance">0.00</span></div>
-<div style="font-size:12px;display:flex;gap:12px;justify-content:center;margin-top:8px"><span>⚡ <b id="rate">0.10</b>/s</span><span>👥 <b id="refCount">0</b></span><span>🌍 <b id="geoBonus">+0%</b></span></div></div>
-<div class="mine-circle" id="mineCircle"><div class="inner"><div style="font-size:36px">⛏️</div><div id="mineStatus" style="font-size:12px;font-weight:700">NOT MINING</div><div id="balanceMini" style="font-size:14px;color:#0d7a3a;font-weight:800">0.00</div></div></div>
-<div class="timer-card"><div><b>⏰ Session</b><br><small>24h</small></div><div id="timer" style="font-family:monospace;font-weight:800;font-size:18px">24:00:00</div></div>
-<button class="btn-main" id="connectBtn" onclick="login()" style="background:#0d7a3a;color:white">🔗 Connect Pi Testnet (REQUIRED)</button>
-<button class="btn-main btn-mine" id="mineBtn" onclick="toggleMining()" style="display:none">▶️ Start Mining</button>
-<button class="btn-main btn-geo" id="geoBtn" onclick="checkLocation()" style="display:none">📍 GEO +25%</button>
-<button class="btn-main btn-pay" onclick="location.href='pay.html'">👛 Open PAY Testnet</button>
-<button class="btn-main" style="background:#d4a017;color:#000" onclick="shareApp()">📤 Invite +10%</button>
-<div class="stats-grid"><div class="stat-box"><small>Ref Bonus</small><br><b id="statRef">0</b></div><div class="stat-box"><small>PAY Wallet</small><br><b id="payBal">0</b></div></div>
-<div class="pay-card">
-<b>🔥 A2U Pi Testnet - GITHUB APPROVE MODE</b>
-<div class="badge">✅ Direct approve via GitHub - No backend needed (Testnet)</div>
-<button class="btn-main" style="background:#d4a017;color:#000" onclick="claimToPayA2U()">⬇️ Claim Mining -> PAY (A2U Blockchain)</button>
-<hr style="margin:10px 0">
-<input id="sendTo" class="input" placeholder="@username ng papadalhan">
-<input id="amount" class="input" type="number" placeholder="Amount Pi Testnet" step="0.01">
-<button class="btn-main" onclick="startScan()">📷 Scan QR</button>
-<div id="qr-reader"></div>
-<button class="btn-main" style="background:#0d7a3a;color:white" onclick="sendPayA2U()">💸 Send Pi Testnet A2U (Blockchain)</button>
+</head>
+<body>
+
+<h2>5LIFE Wallet - Testnet Fixed</h2>
+<div class="card">
+<div id="status">⏳ Initializing Pi SDK...</div>
+<div id="pi-user">Not connected</div>
 </div>
-<div class="pay-card"><b>🏆 Miners</b><div id="leaderList" style="margin-top:8px;font-size:13px"></div></div>
-<p id="status" style="text-align:center;font-size:12px;color:#666;padding:10px">Status: Not connected</p>
+
+<div class="card">
+<h3>Pay Balance: <span id="payBal">0</span></h3>
+<button class="primary" onclick="reconnectPi()">Re-Connect Pi</button><br><br>
+<button class="success" onclick="testClaim()">Claim 0.01 Pi Test</button>
+<button class="success" onclick="testSend()">Send 0.01 Pi Test</button>
 </div>
-<div class="bottom-nav"><div class="nav-item active"><span class="icon">⛏️</span>Mine</div><div class="nav-item" onclick="shareApp()"><span class="icon">👥</span>Team</div><div class="nav-item" onclick="checkLocation()"><span class="icon">🌍</span>GEO</div><div class="nav-item" onclick="location.href='pay.html'"><span class="icon">👛</span>Wallet</div></div>
+
 <script>
-// === PI TESTNET CONFIG - GITHUB APPROVE ===
+// === CONFIG ===
 const PI_API_KEY = "26jtverjtlcfoglbdn0pihoorgeeqq4jospghcyiyatmjspqxyomb0y0k0oswfrk";
 const PI_API_URL = "https://api.testnet.minepi.com";
 
-Pi.init({version:"2.0",sandbox:true});
-let username=localStorage.getItem('5life_user')||null;
-let piAuth=null;
-let balance=parseFloat(localStorage.getItem('5life_balance')||'0');
-let sessionStart=parseInt(localStorage.getItem('5life_session')||'0');
-let lastUpdate=parseInt(localStorage.getItem('5life_last')||'0');
-let refCount=parseInt(localStorage.getItem('5life_ref')||'0');
-let geoEnabled=localStorage.getItem('5life_geo')==='1';
-let mining=false, interval=null, timerInterval=null, html5QrCode=null;
+let piAuth = null;
+const Pi = window.Pi;
+Pi.init({version:"2.0", sandbox:true});
 
-function getPayKey(){return 'pay_test_' + (username||'guest');}
-function getPayBal(){return parseFloat(localStorage.getItem(getPayKey())||'0');}
-function setPayBal(v){localStorage.setItem(getPayKey(),v); localStorage.setItem('pay_test',v);}
-function getRate(){let r=0.10; if(localStorage.getItem('5life_invited')) r+=0.005; r+=refCount*0.01; if(geoEnabled) r*=1.25; return r;}
+function getPayBal(){ return parseFloat(localStorage.getItem('pay_test_'+(piAuth?.user?.username||'guest'))||'0'); }
+function setPayBal(v){ localStorage.setItem('pay_test_'+(piAuth?.user?.username||'guest'), v.toString()); }
 function updateUI(){
-document.getElementById('balance').innerText=balance.toFixed(2);
-document.getElementById('balanceMini').innerText=balance.toFixed(2);
-document.getElementById('refCount').innerText=refCount;
-document.getElementById('statRef').innerText=refCount;
-document.getElementById('geoBonus').innerText=geoEnabled?'+25%':'+0%';
-document.getElementById('rate').innerText=getRate().toFixed(2);
-document.getElementById('payBal').innerText=getPayBal().toFixed(2);
-localStorage.setItem('5life_balance',balance);
-}
-function updateLeaderboard(){const b=JSON.parse(localStorage.getItem('5life_board')||'[]'); if(username){const ex=b.find(x=>x.u===username); if(ex) ex.b=balance; else b.push({u:username,b:balance});} b.sort((a,b)=>b.b-a.b); localStorage.setItem('5life_board',JSON.stringify(b)); document.getElementById('leaderList').innerHTML=b.slice(0,5).map((e,i)=>`${i+1}. <b>@${e.u}</b>: ${e.b.toFixed(2)}`).join('<br>')||'Be first!';}
-function restore(){
- if(username){
-   document.getElementById('userBadge').innerText='@'+username+' (Need Re-Connect)';
-   document.getElementById('connectBtn').innerText='🔁 Re-Connect @'+username+' to Enable Payments';
-   document.getElementById('connectBtn').style.display='block';
-   document.getElementById('mineBtn').style.display='block';
-   document.getElementById('geoBtn').style.display='block';
-   document.getElementById('status').innerText='⚠️ Click Re-Connect to grant payments scope!';
- }
- if(sessionStart && Date.now()-sessionStart<86400000){
-   let el=Math.floor((Date.now()-lastUpdate)/1000);
-   if(el>0) balance+=el*getRate();
- }
- updateUI(); updateLeaderboard();
-}
-restore();
-
-function onIncompletePaymentFound(payment){ console.log("Incomplete:",payment); }
-
-async function login(){
-  try{
-    document.getElementById('status').innerText="⏳ Connecting with payments scope...";
-    piAuth = await Pi.authenticate(['username','payments'], onIncompletePaymentFound);
-    username = piAuth.user.username;
-    localStorage.setItem('5life_user',username);
-    document.getElementById('userBadge').innerText='@'+username+' ✅ CONNECTED';
-    document.getElementById('connectBtn').innerText='✅ Connected @'+username+' - Payments Enabled';
-    document.getElementById('status').innerText='✅ Connected! Ready for Blockchain A2U!';
-    updateUI(); updateLeaderboard();
-  }catch(e){
-    document.getElementById('status').innerText="❌ "+e.message;
-    alert("Login failed: "+e.message);
-    piAuth=null;
-  }
+ document.getElementById('payBal').innerText = getPayBal().toFixed(2);
+ if(piAuth) document.getElementById('pi-user').innerText = "@"+piAuth.user.username;
 }
 
-function toggleMining(){if(!mining){if(!sessionStart || Date.now()-sessionStart>86400000){sessionStart=Date.now(); localStorage.setItem('5life_session',sessionStart);} mining=true; lastUpdate=Date.now(); document.getElementById('mineBtn').innerText='⏸️ Stop'; document.getElementById('mineBtn').className='btn-main btn-stop'; document.getElementById('mineCircle').classList.add('active'); document.getElementById('mineStatus').innerText='MINING...'; interval=setInterval(()=>{balance+=getRate(); localStorage.setItem('5life_last',Date.now()); updateUI(); updateLeaderboard();},1000); timerInterval=setInterval(()=>{const rem=86400000-(Date.now()-sessionStart); if(rem<=0){toggleMining(); document.getElementById('timer').innerText='00:00:00'; return;} const h=Math.floor(rem/3600000),m=Math.floor((rem%3600000)/60000),s=Math.floor((rem%60000)/1000); document.getElementById('timer').innerText=`${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;},1000);}else{mining=false; clearInterval(interval); clearInterval(timerInterval); localStorage.setItem('5life_last',Date.now()); document.getElementById('mineBtn').innerText='▶️ Start Mining'; document.getElementById('mineBtn').className='btn-main btn-mine'; document.getElementById('mineCircle').classList.remove('active'); document.getElementById('mineStatus').innerText='PAUSED';}}
-function checkLocation(){if(!navigator.geolocation){alert('No GPS'); return;} navigator.geolocation.getCurrentPosition(()=>{geoEnabled=true; localStorage.setItem('5life_geo','1'); updateUI();},()=>{alert('Enable GPS');});}
-function shareApp(){const link=`https://fivelifegeo.github.io?ref=${username||'geovaniepascual'}`; navigator.clipboard.writeText(link); alert('Copied: '+link); refCount++; localStorage.setItem('5life_ref',refCount); updateUI();}
-
-// === FINAL A2U WITH GITHUB DIRECT APPROVE - BLOCKCHAIN RECORDED ===
-async function createA2UPayment(amount, memo, metadata){
- if(!piAuth){
-   alert("❌ Pindutin muna Re-Connect boss!");
-   document.getElementById('status').innerText="⚠️ Need Re-Connect!";
-   return;
- }
+async function reconnectPi(){
  try{
-  document.getElementById('status').innerText = "⏳ Opening Pi Wallet...";
-  await Pi.createPayment({
-   amount: parseFloat(amount),
-   memo: memo,
-   metadata: metadata
-  },{
-   onReadyForServerApproval: async (paymentId) => {
-     document.getElementById('status').innerText = "✅ Approving via GitHub direct... "+paymentId;
+  document.getElementById('status').innerText="⏳ Connecting to Pi...";
+  piAuth = await Pi.authenticate(['username','payments','wallet_address'], (p)=>{console.log("Incomplete:",p)});
+  document.getElementById('status').innerText="✅ Connected: @"+piAuth.user.username;
+  updateUI();
+ }catch(e){ document.getElementById('status').innerText="❌ Auth failed: "+e.message; }
+}
+
+async function createA2UPayment(amount, memo, metadata){
+ if(!piAuth){ alert("Pindutin muna Re-Connect!"); return; }
+ try{
+  document.getElementById('status').innerText="⏳ Opening Pi Wallet...";
+  await Pi.createPayment({amount:parseFloat(amount), memo:memo, metadata:metadata},{
+   onReadyForServerApproval: async (paymentId)=>{
+     document.getElementById('status').innerText="✅ Approving payment: "+paymentId;
      try{
-       const res = await fetch(`${PI_API_URL}/v2/payments/${paymentId}/approve`,{
-         method:'POST',
-         headers:{'Authorization':`Key ${PI_API_KEY}`,'Content-Type':'application/json'}
+       const r = await fetch(`${PI_API_URL}/v2/payments/${paymentId}/approve`,{
+         method:'POST', headers:{'Authorization':`Key ${PI_API_KEY}`}
        });
-       const data = await res.json();
+       const data = await r.json();
        console.log("Approved:",data);
-       document.getElementById('status').innerText="✅ Approved on blockchain! Waiting for wallet confirm...";
-     }catch(e){
-       console.error(e);
-       document.getElementById('status').innerText="❌ Approve failed: "+e.message;
+       if(!r.ok) throw new Error(JSON.stringify(data));
+       document.getElementById('status').innerText="✅ Approved! Confirm in wallet...";
+     }catch(err){
+       console.error(err);
+       document.getElementById('status').innerText="❌ Approve error: "+err.message;
      }
    },
-   onReadyForServerCompletion: async (paymentId, txid) => {
-     document.getElementById('status').innerText = "🎉 Completing on blockchain... TXID: "+txid;
+   onReadyForServerCompletion: async (paymentId, txid)=>{
+     document.getElementById('status').innerText="🎉 Completing: "+txid;
      try{
        await fetch(`${PI_API_URL}/v2/payments/${paymentId}/complete`,{
          method:'POST',
-         headers:{'Authorization':`Key ${PI_API_KEY}`,'Content-Type':'application/json'},
-         body: JSON.stringify({txid: txid})
+         headers:{'Authorization':`Key ${PI_API_KEY}`, 'Content-Type':'application/json'},
+         body: JSON.stringify({txid})
        });
-       document.getElementById('status').innerText="🎉 BLOCKCHAIN SUCCESS! TXID: "+txid;
-       alert("✅ BLOCKCHAIN RECORDED!\nTXID: "+txid+"\n\nNasa Pi Testnet Blockchain na!");
+       document.getElementById('status').innerText="🎉 SUCCESS BLOCKCHAIN! TXID: "+txid;
+       alert("✅ SUCCESS!\nNaka-record na sa Blockchain!\nTXID: "+txid);
        let pb = getPayBal() + parseFloat(amount);
        setPayBal(pb);
        updateUI();
-       // Save blockchain tx
-       let txs = JSON.parse(localStorage.getItem('pay_tx_'+username)||'[]');
-       txs.unshift({type:"CLAIM",amt:amount,time:new Date().toLocaleString(),txid:txid,paymentId:paymentId});
-       localStorage.setItem('pay_tx_'+username, JSON.stringify(txs));
-     }catch(e){
-       console.error(e);
-     }
+     }catch(err){ console.error(err); }
    },
-   onCancel: (paymentId) => { document.getElementById('status').innerText = "❌ Cancelled: "+paymentId; },
-   onError: (error, payment) => { document.getElementById('status').innerText = "⚠️ "+error.message; alert(error.message); }
+   onCancel: ()=>{ document.getElementById('status').innerText="❌ Cancelled by user"; },
+   onError: (e,p)=>{ document.getElementById('status').innerText="⚠️ Error: "+e.message; alert(e.message); }
   });
- }catch(e){ alert("Pi A2U Error: "+e.message); document.getElementById('status').innerText="⚠️ "+e.message; }
+ }catch(e){ alert("A2U Error: "+e.message); }
 }
 
-function claimToPayA2U(){
- if(balance < 0.01) return alert("Need at least 0.01 to claim to blockchain");
- let amt=balance;
- createA2UPayment(amt, `Claim ${amt.toFixed(2)} 5LIFE to PAY - Blockchain`, {type:"claim",user:username,amount:amt});
- balance=0; updateUI();
-}
-function sendPayA2U(){
- let to=document.getElementById('sendTo').value.trim().replace('@','');
- let amt=parseFloat(document.getElementById('amount').value);
- if(!to||!amt) return alert("Lagyan @ at amount");
- if(amt>getPayBal()) return alert("Kulang PAY balance: "+getPayBal());
- setPayBal(getPayBal()-amt); updateUI();
- createA2UPayment(amt, `Send ${amt} 5LIFE to @${to} - Blockchain`, {type:"send",to:to,from:username,amount:amt});
- let toKey='pay_test_'+to;
- localStorage.setItem(toKey, (parseFloat(localStorage.getItem(toKey)||'0')+amt));
-}
-function startScan(){const div=document.getElementById('qr-reader'); if(html5QrCode && html5QrCode.isScanning){html5QrCode.stop(); div.innerHTML=''; return;} html5QrCode=new Html5Qrcode("qr-reader"); html5QrCode.start({facingMode:"environment"},{fps:10,qrbox:250},(txt)=>{let v=txt; if(v.includes('5LIFE-PAY:')) v=v.split('5LIFE-PAY:')[1]; v=v.replace('@','').trim(); document.getElementById('sendTo').value=v; html5QrCode.stop(); div.innerHTML='';},()=>{});}
+function testClaim(){ createA2UPayment(0.01, "5LIFE Test Claim", {type:"claim"}); }
+function testSend(){ createA2UPayment(0.01, "5LIFE Test Send", {type:"send"}); }
+
+window.onload = ()=>{ updateUI(); document.getElementById('status').innerText="Ready. Click Re-Connect"; };
 </script>
-</body></html>
+</body>
+</html>
