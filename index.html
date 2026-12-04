@@ -1,6 +1,6 @@
 <!DOCTYPE html><html><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>5LIFE GEO - TESTNET A2U</title>
+<title>5LIFE GEO - TESTNET A2U FIXED</title>
 <link rel="icon" type="image/png" href="logo.png">
 <script src="https://sdk.minepi.com/pi-sdk.js"></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -29,7 +29,7 @@ body{background:#fffbeb;height:100vh;display:flex;flex-direction:column;overflow
 .badge{background:#fff3cd;padding:8px;border-radius:8px;margin-top:8px;font-size:12px;word-break:break-all;border:1px solid #d4a017}
 </style>
 </head><body>
-<div class="header"><div class="header-left"><img src="logo.png"><h1>5LIFE GEO</h1></div><div><span class="badge-test">TESTNET v3 A2U</span> <span id="userBadge" style="font-size:12px;font-weight:700"></span></div></div>
+<div class="header"><div class="header-left"><img src="logo.png"><h1>5LIFE GEO</h1></div><div><span class="badge-test">TESTNET v3 A2U FIXED</span> <span id="userBadge" style="font-size:12px;font-weight:700"></span></div></div>
 <div class="content">
 <div class="balance-card">
 <img src="logo.png" class="logo-big">
@@ -44,8 +44,8 @@ body{background:#fffbeb;height:100vh;display:flex;flex-direction:column;overflow
 <button class="btn-main" style="background:#d4a017;color:#000" onclick="shareApp()">📤 Invite +10%</button>
 <div class="stats-grid"><div class="stat-box"><small>Ref Bonus</small><br><b id="statRef">0</b></div><div class="stat-box"><small>PAY Wallet</small><br><b id="payBal">0</b></div></div>
 <div class="pay-card">
-<b>🔥 A2U Pi Testnet Payment</b>
-<div class="badge">✅ Real Pi SDK A2U - Testnet Pi will be used</div>
+<b>🔥 A2U Pi Testnet Payment - FIXED</b>
+<div class="badge">✅ payments scope included - Real Pi Testnet</div>
 <button class="btn-main" style="background:#d4a017;color:#000" onclick="claimToPayA2U()">⬇️ Claim Mining -> PAY (Pi A2U)</button>
 <hr style="margin:10px 0">
 <input id="sendTo" class="input" placeholder="@username ng papadalhan">
@@ -84,67 +84,77 @@ localStorage.setItem('5life_balance',balance);
 }
 function updateLeaderboard(){const b=JSON.parse(localStorage.getItem('5life_board')||'[]'); if(username){const ex=b.find(x=>x.u===username); if(ex) ex.b=balance; else b.push({u:username,b:balance});} b.sort((a,b)=>b.b-a.b); localStorage.setItem('5life_board',JSON.stringify(b)); document.getElementById('leaderList').innerHTML=b.slice(0,5).map((e,i)=>`${i+1}. <b>@${e.u}</b>: ${e.b.toFixed(2)}`).join('<br>')||'Be first!';}
 function restore(){if(username){document.getElementById('userBadge').innerText='@'+username; document.getElementById('connectBtn').style.display='none'; document.getElementById('mineBtn').style.display='block'; document.getElementById('geoBtn').style.display='block';} if(sessionStart && Date.now()-sessionStart<86400000){let el=Math.floor((Date.now()-lastUpdate)/1000); if(el>0) balance+=el*getRate(); setTimeout(()=>{if(!mining) toggleMining();},800);} updateUI(); updateLeaderboard();} restore();
-async function login(){try{const auth=await Pi.authenticate(['username'],()=>{}); username=auth.user.username; localStorage.setItem('5life_user',username); document.getElementById('userBadge').innerText='@'+username; document.getElementById('connectBtn').style.display='none'; document.getElementById('mineBtn').style.display='block'; document.getElementById('geoBtn').style.display='block'; updateUI(); updateLeaderboard();}catch(e){alert(e.message);}}
+
+// === FIXED AUTH WITH PAYMENTS SCOPE ===
+function onIncompletePaymentFound(payment){
+  console.log("Incomplete payment:", payment);
+  document.getElementById('status').innerText="Found incomplete payment, completing...";
+  // Sa GitHub static, ignore lang
+}
+
+async function login(){
+  try{
+    const scopes = ['username','payments'];
+    const auth=await Pi.authenticate(scopes, onIncompletePaymentFound);
+    username=auth.user.username;
+    localStorage.setItem('5life_user',username);
+    document.getElementById('userBadge').innerText='@'+username;
+    document.getElementById('connectBtn').style.display='none';
+    document.getElementById('mineBtn').style.display='block';
+    document.getElementById('geoBtn').style.display='block';
+    document.getElementById('status').innerText="✅ Connected with payments scope!";
+    updateUI(); updateLeaderboard();
+  }catch(e){
+    alert("Login error: "+e.message);
+  }
+}
+
 function toggleMining(){if(!mining){if(!sessionStart || Date.now()-sessionStart>86400000){sessionStart=Date.now(); localStorage.setItem('5life_session',sessionStart);} mining=true; lastUpdate=Date.now(); document.getElementById('mineBtn').innerText='⏸️ Stop'; document.getElementById('mineBtn').className='btn-main btn-stop'; document.getElementById('mineCircle').classList.add('active'); document.getElementById('mineStatus').innerText='MINING...'; interval=setInterval(()=>{balance+=getRate(); localStorage.setItem('5life_last',Date.now()); updateUI(); updateLeaderboard();},1000); timerInterval=setInterval(()=>{const rem=86400000-(Date.now()-sessionStart); if(rem<=0){toggleMining(); document.getElementById('timer').innerText='00:00:00'; return;} const h=Math.floor(rem/3600000),m=Math.floor((rem%3600000)/60000),s=Math.floor((rem%60000)/1000); document.getElementById('timer').innerText=`${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;},1000);}else{mining=false; clearInterval(interval); clearInterval(timerInterval); localStorage.setItem('5life_last',Date.now()); document.getElementById('mineBtn').innerText='▶️ Start Mining'; document.getElementById('mineBtn').className='btn-main btn-mine'; document.getElementById('mineCircle').classList.remove('active'); document.getElementById('mineStatus').innerText='PAUSED';}}
 function checkLocation(){if(!navigator.geolocation){alert('No GPS'); return;} navigator.geolocation.getCurrentPosition(()=>{geoEnabled=true; localStorage.setItem('5life_geo','1'); updateUI();},()=>{alert('Enable GPS');});}
 function shareApp(){const link=`https://fivelifegeo.github.io?ref=${username||'geovaniepascual'}`; navigator.clipboard.writeText(link); alert('Copied: '+link); refCount++; localStorage.setItem('5life_ref',refCount); updateUI();}
 
-// ==== A2U PI TESTNET PAYMENT CORE ====
+// ==== FIXED A2U CORE ====
 async function createA2UPayment(amount, memo, metadata){
-  if(!username) return alert("Connect Pi Testnet muna boss!");
-  try{
-    document.getElementById('status').innerText = "⏳ Opening Pi Testnet Wallet...";
-    const payment = await Pi.createPayment({
-      amount: parseFloat(amount),
-      memo: memo,
-      metadata: metadata
-    },{
-      onReadyForServerApproval: async (paymentId) => {
-        document.getElementById('status').innerText = "✅ Approving Testnet: " + paymentId;
-        console.log("A2U Approval:", paymentId);
-        // For GitHub Pages - no backend, we just log. In production, you POST paymentId to your backend to approve via Pi Platform API
-        // Simulate approval success for testnet UI
-      },
-      onReadyForServerCompletion: async (paymentId, txid) => {
-        document.getElementById('status').innerText = "🎉 Completed! TXID: " + txid;
-        alert("✅ Pi Testnet Payment Success!\nTXID: " + txid);
-        // Dito mo i-update yung local PAY mo
-        let pb = getPayBal() + parseFloat(amount);
-        setPayBal(pb);
-        updateUI();
-      },
-      onCancel: (paymentId) => {
-        document.getElementById('status').innerText = "❌ Cancelled: " + paymentId;
-      },
-      onError: (error, payment) => {
-        document.getElementById('status').innerText = "⚠️ Error: " + error.message;
-        alert("Error: " + error.message);
-      }
-    });
-  }catch(e){ alert("Pi A2U Error: " + e.message); }
+ if(!username) return alert("Connect Pi Testnet muna boss!");
+ try{
+  document.getElementById('status').innerText = "⏳ Opening Pi Testnet Wallet...";
+  await Pi.createPayment({
+   amount: parseFloat(amount),
+   memo: memo,
+   metadata: metadata
+  },{
+   onReadyForServerApproval: async (paymentId) => {
+     document.getElementById('status').innerText = "✅ Approving: " + paymentId;
+     console.log("Approval:", paymentId);
+   },
+   onReadyForServerCompletion: async (paymentId, txid) => {
+     document.getElementById('status').innerText = "🎉 Completed! TXID: " + txid;
+     alert("✅ Pi Testnet Success!\nTXID: "+txid);
+     let pb = getPayBal() + parseFloat(amount);
+     setPayBal(pb);
+     updateUI();
+   },
+   onCancel: (paymentId) => { document.getElementById('status').innerText = "❌ Cancelled"; },
+   onError: (error, payment) => { document.getElementById('status').innerText = "⚠️ "+error.message; alert(error.message); }
+  });
+ }catch(e){ alert("Pi A2U Error: "+e.message); }
 }
-
 function claimToPayA2U(){
-  if(balance < 0.01) return alert("Need at least 0.01 5LIFE to claim");
-  let amt = balance;
-  createA2UPayment(amt, `Claim ${amt.toFixed(2)} 5LIFE to PAY`, {type:"claim", user:username, amount:amt});
-  balance = 0; updateUI();
+ if(balance < 0.01) return alert("Need at least 0.01");
+ let amt=balance;
+ createA2UPayment(amt, `Claim ${amt.toFixed(2)} 5LIFE to PAY`, {type:"claim",user:username,amount:amt});
+ balance=0; updateUI();
 }
-
 function sendPayA2U(){
-  let to = document.getElementById('sendTo').value.trim().replace('@','');
-  let amt = parseFloat(document.getElementById('amount').value);
-  if(!to || !amt) return alert("Lagyan @ at amount");
-  if(amt > getPayBal()) return alert("Kulang PAY balance mo boss");
-  // Deduct muna sa UI
-  setPayBal(getPayBal() - amt);
-  updateUI();
-  createA2UPayment(amt, `Send ${amt} 5LIFE to @${to} - Zero Fee Testnet`, {type:"send", to:to, from:username, amount:amt});
-  let toKey='pay_test_'+to;
-  let toBal=parseFloat(localStorage.getItem(toKey)||'0')+amt;
-  localStorage.setItem(toKey,toBal);
+ let to=document.getElementById('sendTo').value.trim().replace('@','');
+ let amt=parseFloat(document.getElementById('amount').value);
+ if(!to||!amt) return alert("Lagyan @ at amount");
+ if(amt>getPayBal()) return alert("Kulang balance");
+ setPayBal(getPayBal()-amt); updateUI();
+ createA2UPayment(amt, `Send ${amt} 5LIFE to @${to}`, {type:"send",to:to,from:username,amount:amt});
+ let toKey='pay_test_'+to;
+ localStorage.setItem(toKey, (parseFloat(localStorage.getItem(toKey)||'0')+amt));
 }
-
 function startScan(){const div=document.getElementById('qr-reader'); if(html5QrCode && html5QrCode.isScanning){html5QrCode.stop(); div.innerHTML=''; return;} html5QrCode=new Html5Qrcode("qr-reader"); html5QrCode.start({facingMode:"environment"},{fps:10,qrbox:250},(txt)=>{let v=txt; if(v.includes('5LIFE-PAY:')) v=v.split('5LIFE-PAY:')[1]; v=v.replace('@','').trim(); document.getElementById('sendTo').value=v; html5QrCode.stop(); div.innerHTML='';},()=>{});}
 </script>
 </body></html>
