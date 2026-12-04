@@ -1,6 +1,6 @@
 <!DOCTYPE html><html><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>5LIFE GEO - TESTNET A2U FIXED</title>
+<title>5LIFE GEO - TESTNET A2U FINAL V4</title>
 <link rel="icon" type="image/png" href="logo.png">
 <script src="https://sdk.minepi.com/pi-sdk.js"></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -29,7 +29,7 @@ body{background:#fffbeb;height:100vh;display:flex;flex-direction:column;overflow
 .badge{background:#fff3cd;padding:8px;border-radius:8px;margin-top:8px;font-size:12px;word-break:break-all;border:1px solid #d4a017}
 </style>
 </head><body>
-<div class="header"><div class="header-left"><img src="logo.png"><h1>5LIFE GEO</h1></div><div><span class="badge-test">TESTNET v3 A2U FIXED</span> <span id="userBadge" style="font-size:12px;font-weight:700"></span></div></div>
+<div class="header"><div class="header-left"><img src="logo.png"><h1>5LIFE GEO</h1></div><div><span class="badge-test">V4 FINAL</span> <span id="userBadge" style="font-size:12px;font-weight:700"></span></div></div>
 <div class="content">
 <div class="balance-card">
 <img src="logo.png" class="logo-big">
@@ -37,15 +37,17 @@ body{background:#fffbeb;height:100vh;display:flex;flex-direction:column;overflow
 <div style="font-size:12px;display:flex;gap:12px;justify-content:center;margin-top:8px"><span>⚡ <b id="rate">0.10</b>/s</span><span>👥 <b id="refCount">0</b></span><span>🌍 <b id="geoBonus">+0%</b></span></div></div>
 <div class="mine-circle" id="mineCircle"><div class="inner"><div style="font-size:36px">⛏️</div><div id="mineStatus" style="font-size:12px;font-weight:700">NOT MINING</div><div id="balanceMini" style="font-size:14px;color:#0d7a3a;font-weight:800">0.00</div></div></div>
 <div class="timer-card"><div><b>⏰ Session</b><br><small>24h</small></div><div id="timer" style="font-family:monospace;font-weight:800;font-size:18px">24:00:00</div></div>
-<button class="btn-main" id="connectBtn" onclick="login()" style="background:#0d7a3a;color:white">🔗 Connect Pi Testnet</button>
+
+<button class="btn-main" id="connectBtn" onclick="login()" style="background:#0d7a3a;color:white">🔗 Connect Pi Testnet (REQUIRED for A2U)</button>
+
 <button class="btn-main btn-mine" id="mineBtn" onclick="toggleMining()" style="display:none">▶️ Start Mining</button>
 <button class="btn-main btn-geo" id="geoBtn" onclick="checkLocation()" style="display:none">📍 GEO +25%</button>
 <button class="btn-main btn-pay" onclick="location.href='pay.html'">👛 Open PAY Testnet</button>
 <button class="btn-main" style="background:#d4a017;color:#000" onclick="shareApp()">📤 Invite +10%</button>
 <div class="stats-grid"><div class="stat-box"><small>Ref Bonus</small><br><b id="statRef">0</b></div><div class="stat-box"><small>PAY Wallet</small><br><b id="payBal">0</b></div></div>
 <div class="pay-card">
-<b>🔥 A2U Pi Testnet Payment - FIXED</b>
-<div class="badge">✅ payments scope included - Real Pi Testnet</div>
+<b>🔥 A2U Pi Testnet Payment</b>
+<div class="badge">✅ V4 - Pi Auth with payments scope required every session</div>
 <button class="btn-main" style="background:#d4a017;color:#000" onclick="claimToPayA2U()">⬇️ Claim Mining -> PAY (Pi A2U)</button>
 <hr style="margin:10px 0">
 <input id="sendTo" class="input" placeholder="@username ng papadalhan">
@@ -55,12 +57,13 @@ body{background:#fffbeb;height:100vh;display:flex;flex-direction:column;overflow
 <button class="btn-main" style="background:#0d7a3a;color:white" onclick="sendPayA2U()">💸 Send Pi Testnet A2U</button>
 </div>
 <div class="pay-card"><b>🏆 Miners</b><div id="leaderList" style="margin-top:8px;font-size:13px"></div></div>
-<p id="status" style="text-align:center;font-size:12px;color:#666;padding:10px"></p>
+<p id="status" style="text-align:center;font-size:12px;color:#666;padding:10px">Status: Not connected</p>
 </div>
 <div class="bottom-nav"><div class="nav-item active"><span class="icon">⛏️</span>Mine</div><div class="nav-item" onclick="shareApp()"><span class="icon">👥</span>Team</div><div class="nav-item" onclick="checkLocation()"><span class="icon">🌍</span>GEO</div><div class="nav-item" onclick="location.href='pay.html'"><span class="icon">👛</span>Wallet</div></div>
 <script>
 Pi.init({version:"2.0",sandbox:true});
 let username=localStorage.getItem('5life_user')||null;
+let piAuth=null;
 let balance=parseFloat(localStorage.getItem('5life_balance')||'0');
 let sessionStart=parseInt(localStorage.getItem('5life_session')||'0');
 let lastUpdate=parseInt(localStorage.getItem('5life_last')||'0');
@@ -83,29 +86,45 @@ document.getElementById('payBal').innerText=getPayBal().toFixed(2);
 localStorage.setItem('5life_balance',balance);
 }
 function updateLeaderboard(){const b=JSON.parse(localStorage.getItem('5life_board')||'[]'); if(username){const ex=b.find(x=>x.u===username); if(ex) ex.b=balance; else b.push({u:username,b:balance});} b.sort((a,b)=>b.b-a.b); localStorage.setItem('5life_board',JSON.stringify(b)); document.getElementById('leaderList').innerHTML=b.slice(0,5).map((e,i)=>`${i+1}. <b>@${e.u}</b>: ${e.b.toFixed(2)}`).join('<br>')||'Be first!';}
-function restore(){if(username){document.getElementById('userBadge').innerText='@'+username; document.getElementById('connectBtn').style.display='none'; document.getElementById('mineBtn').style.display='block'; document.getElementById('geoBtn').style.display='block';} if(sessionStart && Date.now()-sessionStart<86400000){let el=Math.floor((Date.now()-lastUpdate)/1000); if(el>0) balance+=el*getRate(); setTimeout(()=>{if(!mining) toggleMining();},800);} updateUI(); updateLeaderboard();} restore();
 
-// === FIXED AUTH WITH PAYMENTS SCOPE ===
+function restore(){
+ if(username){
+   document.getElementById('userBadge').innerText='@'+username+' (Need Re-Connect)';
+   document.getElementById('connectBtn').innerText='🔁 Re-Connect @'+username+' to Enable Payments';
+   document.getElementById('connectBtn').style.display='block';
+   document.getElementById('mineBtn').style.display='block';
+   document.getElementById('geoBtn').style.display='block';
+   document.getElementById('status').innerText='⚠️ Click Re-Connect to grant payments scope!';
+ }
+ if(sessionStart && Date.now()-sessionStart<86400000){
+   let el=Math.floor((Date.now()-lastUpdate)/1000);
+   if(el>0) balance+=el*getRate();
+ }
+ updateUI(); updateLeaderboard();
+}
+restore();
+
 function onIncompletePaymentFound(payment){
-  console.log("Incomplete payment:", payment);
-  document.getElementById('status').innerText="Found incomplete payment, completing...";
-  // Sa GitHub static, ignore lang
+  console.log("Incomplete:",payment);
 }
 
 async function login(){
   try{
-    const scopes = ['username','payments'];
-    const auth=await Pi.authenticate(scopes, onIncompletePaymentFound);
-    username=auth.user.username;
+    document.getElementById('status').innerText="⏳ Connecting with payments scope...";
+    piAuth = await Pi.authenticate(['username','payments'], onIncompletePaymentFound);
+    username = piAuth.user.username;
     localStorage.setItem('5life_user',username);
-    document.getElementById('userBadge').innerText='@'+username;
-    document.getElementById('connectBtn').style.display='none';
+    document.getElementById('userBadge').innerText='@'+username+' ✅ CONNECTED';
+    document.getElementById('connectBtn').innerText='✅ Connected @'+username+' - Payments Enabled';
+    document.getElementById('connectBtn').style.background='#0d7a3a';
     document.getElementById('mineBtn').style.display='block';
     document.getElementById('geoBtn').style.display='block';
-    document.getElementById('status').innerText="✅ Connected with payments scope!";
+    document.getElementById('status').innerText='✅ Connected! Payments scope GRANTED! Pwede na mag-Claim at Send!';
     updateUI(); updateLeaderboard();
   }catch(e){
-    alert("Login error: "+e.message);
+    document.getElementById('status').innerText="❌ "+e.message;
+    alert("Login failed: "+e.message);
+    piAuth=null;
   }
 }
 
@@ -113,11 +132,14 @@ function toggleMining(){if(!mining){if(!sessionStart || Date.now()-sessionStart>
 function checkLocation(){if(!navigator.geolocation){alert('No GPS'); return;} navigator.geolocation.getCurrentPosition(()=>{geoEnabled=true; localStorage.setItem('5life_geo','1'); updateUI();},()=>{alert('Enable GPS');});}
 function shareApp(){const link=`https://fivelifegeo.github.io?ref=${username||'geovaniepascual'}`; navigator.clipboard.writeText(link); alert('Copied: '+link); refCount++; localStorage.setItem('5life_ref',refCount); updateUI();}
 
-// ==== FIXED A2U CORE ====
 async function createA2UPayment(amount, memo, metadata){
- if(!username) return alert("Connect Pi Testnet muna boss!");
+ if(!piAuth){
+   alert("❌ Pindutin mo muna yung GREEN na CONNECT button sa taas boss!\n\nKailangan i-grant yung payments permission.");
+   document.getElementById('status').innerText="⚠️ Need to Re-Connect First!";
+   return;
+ }
  try{
-  document.getElementById('status').innerText = "⏳ Opening Pi Testnet Wallet...";
+  document.getElementById('status').innerText = "⏳ Opening Pi Wallet...";
   await Pi.createPayment({
    amount: parseFloat(amount),
    memo: memo,
@@ -125,7 +147,6 @@ async function createA2UPayment(amount, memo, metadata){
   },{
    onReadyForServerApproval: async (paymentId) => {
      document.getElementById('status').innerText = "✅ Approving: " + paymentId;
-     console.log("Approval:", paymentId);
    },
    onReadyForServerCompletion: async (paymentId, txid) => {
      document.getElementById('status').innerText = "🎉 Completed! TXID: " + txid;
@@ -137,7 +158,7 @@ async function createA2UPayment(amount, memo, metadata){
    onCancel: (paymentId) => { document.getElementById('status').innerText = "❌ Cancelled"; },
    onError: (error, payment) => { document.getElementById('status').innerText = "⚠️ "+error.message; alert(error.message); }
   });
- }catch(e){ alert("Pi A2U Error: "+e.message); }
+ }catch(e){ alert("Pi A2U Error: "+e.message); document.getElementById('status').innerText="⚠️ "+e.message; }
 }
 function claimToPayA2U(){
  if(balance < 0.01) return alert("Need at least 0.01");
