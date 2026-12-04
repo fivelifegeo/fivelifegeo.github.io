@@ -1,6 +1,6 @@
 <!DOCTYPE html><html><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>5LIFE PAY - TESTNET A2U</title>
+<title>5LIFE PAY - TESTNET A2U FIXED</title>
 <link rel="icon" href="logo.png">
 <script src="https://sdk.minepi.com/pi-sdk.js"></script>
 <style>
@@ -17,13 +17,19 @@ body{background:#fffbeb;padding:16px;padding-bottom:90px}
 </head><body>
 <div class="header">
 <div><b>👛 5LIFE PAY TESTNET</b><br><small id="userTxt">@guest</small></div>
-<div><span class="badge">A2U SYNCED</span></div>
+<div><span class="badge">A2U FIXED</span></div>
 </div>
 
 <div class="card" style="text-align:center;background:linear-gradient(135deg,#0d7a3a,#d4a017);color:#fff">
 <div style="font-size:12px;opacity:.9">PAY BALANCE (SYNCED)</div>
 <div style="font-size:42px;font-weight:900"><span id="payBal">0.00</span> 5LIFE</div>
 <div style="font-size:12px;margin-top:6px">≈ <span id="piBal">0</span> Pi Testnet</div>
+</div>
+
+<div class="card">
+<b>🔗 Connect First</b>
+<button class="btn btn-yellow" id="connectBtn" onclick="login()">🔗 Connect Pi Testnet (with payments)</button>
+<div style="font-size:11px;color:#666;margin-top:4px">Kailangan para gumana A2U</div>
 </div>
 
 <div class="card">
@@ -51,21 +57,42 @@ function getPayBal(){return parseFloat(localStorage.getItem(getPayKey())||'0');}
 function setPayBal(v){localStorage.setItem(getPayKey(),v); localStorage.setItem('pay_test',v);}
 function getTx(){return JSON.parse(localStorage.getItem('pay_tx_'+username)||'[]');}
 function saveTx(tx){let arr=getTx(); arr.unshift(tx); localStorage.setItem('pay_tx_'+username, JSON.stringify(arr.slice(0,50)));}
-
 function update(){
  document.getElementById('payBal').innerText=getPayBal().toFixed(2);
  document.getElementById('piBal').innerText=getPayBal().toFixed(2);
+ document.getElementById('userTxt').innerText='@'+username;
  let list=getTx(); 
- document.getElementById('txList').innerHTML=list.map(t=>`<div class="tx"><span>${t.type} ${t.amt} to @${t.to||t.from} <br><small>${t.time}</small></span><span style="color:${t.type==='SEND'?'red':'green'}">${t.type}</span></div>`).join('')||'<small>No tx yet</small>';
+ document.getElementById('txList').innerHTML=list.map(t=>`<div class="tx"><span>${t.type} ${t.amt} to @${t.to||t.from} <br><small>${t.time}</small></span><span style="color:${t.type==='SEND'?'red':'green'}">${t.type}<br><small style="font-size:9px">${t.txid||''}</small></span></div>`).join('')||'<small>No tx yet</small>';
+ if(username!=='guest'){ document.getElementById('connectBtn').style.display='none'; }
 }
 update();
 
+// === FIXED AUTH WITH PAYMENTS SCOPE ===
+function onIncompletePaymentFound(payment){
+  console.log("Incomplete:", payment);
+  document.getElementById('status').innerText="Found incomplete: "+payment.identifier;
+}
+
+async function login(){
+  try{
+    document.getElementById('status').innerText="⏳ Connecting...";
+    const auth=await Pi.authenticate(['username','payments'], onIncompletePaymentFound);
+    username=auth.user.username;
+    localStorage.setItem('5life_user',username);
+    document.getElementById('status').innerText="✅ Connected @"+username+" with payments scope!";
+    update();
+  }catch(e){
+    alert("Login failed: "+e.message);
+    document.getElementById('status').innerText="❌ "+e.message;
+  }
+}
+
 async function sendA2U(){
+ if(username==='guest') return alert("Connect muna boss! Pindutin yung Connect Pi Testnet");
  let to=document.getElementById('sendTo').value.trim().replace('@','');
  let amt=parseFloat(document.getElementById('amount').value);
  if(!to||!amt) return alert("Lagyan @ at amount");
  if(amt>getPayBal()) return alert("Kulang balance boss!");
- 
  try{
   document.getElementById('status').innerText="⏳ Opening Pi Testnet Wallet...";
   await Pi.createPayment({
@@ -86,10 +113,10 @@ async function sendA2U(){
      update();
      alert("✅ Sent "+amt+" to @"+to+"\nTXID: "+txid);
    },
-   onCancel: (id)=>{ document.getElementById('status').innerText="❌ Cancelled"; },
+   onCancel: (id)=>{ document.getElementById('status').innerText="❌ Cancelled: "+id; },
    onError: (e,p)=>{ document.getElementById('status').innerText="⚠️ "+e.message; alert(e.message); }
   });
- }catch(e){alert(e.message);}
+ }catch(e){alert("A2U Error: "+e.message); document.getElementById('status').innerText="⚠️ "+e.message;}
 }
 function clearTx(){ if(confirm("Clear history?")){ localStorage.removeItem('pay_tx_'+username); update(); } }
 </script>
